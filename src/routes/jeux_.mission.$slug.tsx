@@ -1,0 +1,6 @@
+import { createFileRoute, notFound, Link } from '@tanstack/react-router';
+import { publicMissions } from '@/lib/missions.functions';
+import { MissionPlayer } from '@/components/missions/MissionPlayer';
+import { Button } from '@/components/ui/button';
+export const Route=createFileRoute('/jeux_/mission/$slug')({staticData:{sitemap:false},loader:async({params})=>{const rows=await publicMissions();const m=rows.find(x=>x.slug===params.slug);if(!m)throw notFound();return m;},head:({loaderData:m})=>({meta:[{title:`${m?.title ?? 'Mission'} — DjibEduc`},{name:'description',content:m?.description ?? 'Mission pédagogique gratuite DjibEduc.'},{property:'og:title',content:`${m?.title ?? 'Mission'} — DjibEduc`},{property:'og:description',content:m?.description ?? 'Apprends, joue et réussis.'},{property:'og:type',content:'website'},{name:'twitter:card',content:'summary'}]}),component:Page});
+function Page(){const m=Route.useLoaderData();return <main className="min-h-screen bg-background px-3 py-4 sm:px-6"><div className="mx-auto max-w-6xl"><Button asChild variant="outline"><Link to="/jeux" search={{}}>← Catalogue des missions</Link></Button><h1 className="my-4 text-2xl font-bold">{m.title}</h1><MissionPlayer mission={m}/></div></main>;}

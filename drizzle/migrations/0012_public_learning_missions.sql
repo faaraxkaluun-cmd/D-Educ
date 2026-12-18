@@ -1,0 +1,13 @@
+CREATE TABLE public.missions (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), slug text UNIQUE NOT NULL, title text NOT NULL, subject text NOT NULL DEFAULT '', level text NOT NULL DEFAULT '', chapter text NOT NULL DEFAULT '', description text NOT NULL DEFAULT '', objective text NOT NULL DEFAULT '', difficulty text NOT NULL DEFAULT 'Progressif', duration integer NOT NULL DEFAULT 20, game_url text, cover_url text, diploma_title text NOT NULL DEFAULT '', active boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now());
+GRANT SELECT ON public.missions TO anon;
+GRANT SELECT,INSERT,UPDATE,DELETE ON public.missions TO authenticated;
+GRANT ALL ON public.missions TO service_role;
+ALTER TABLE public.missions ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Public active missions" ON public.missions FOR SELECT TO anon,authenticated USING (active);
+CREATE POLICY "Admin manages missions" ON public.missions FOR ALL TO authenticated USING (public.has_role(auth.uid(),'admin')) WITH CHECK (public.has_role(auth.uid(),'admin'));
+CREATE TABLE public.mission_results (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid NOT NULL, mission_id uuid REFERENCES public.missions(id) ON DELETE SET NULL, mission_slug text NOT NULL, mission_title text NOT NULL, diploma_title text NOT NULL, score numeric NOT NULL, attempts integer NOT NULL, status text NOT NULL, completed_at timestamptz NOT NULL, verified boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), CONSTRAINT mission_result_valid CHECK (score >= 0 AND score <= 1000000 AND attempts BETWEEN 1 AND 10000 AND status IN ('in_progress','completed')), UNIQUE(user_id,mission_slug,completed_at));
+GRANT SELECT ON public.mission_results TO authenticated;
+GRANT ALL ON public.mission_results TO service_role;
+ALTER TABLE public.mission_results ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "Read own mission results" ON public.mission_results FOR SELECT TO authenticated USING(user_id=auth.uid());
+INSERT INTO public.missions(slug,title,subject,level,chapter,description,objective,diploma_title,game_url) VALUES ('genome','Mission Génome','SVT','Terminale S','Stabilité et diversité du génome','Mutations, polymorphisme, familles multigéniques, méiose, fécondation et brassages génétiques.','Comprendre la stabilité et la diversité du génome.','Jeune généticien',NULL),('evolution','Mission Évolution','SVT','Terminale S','Évolution de l’Homme','Parenté, primates, génomes, fossiles, genre Homo et évolution humaine.','Explorer les indices de parenté et l’évolution humaine.','Jeune spécialiste de l’évolution','https://missionevolutionpartagescorewhatsap.vercel.app');

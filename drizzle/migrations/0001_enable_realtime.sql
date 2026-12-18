@@ -1,0 +1,1 @@
+ALTER PUBLICATION supabase_realtime ADD TABLE public.resources, public.submissions, public.payment_requests, public.subscriptions, public.class_members, public.classes, public.progress;
